@@ -1,0 +1,33 @@
+{
+  "name": "code-review-assistant",
+  "version": "0.1.0",
+  "description": "AI-powered code review assistant using Claude",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "database"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build --workspaces",
+    "start": "npm run start -w backend",
+    "test": "npm run test --workspaces",
+    "test:coverage": "npm run test:coverage --workspaces",
+    "lint": "npm run lint --workspaces",
+    "type-check": "npm run type-check --workspaces",
+    "migrate": "npm run migrate -w database",
+    "migrate:deploy": "npm run migrate:deploy -w database",
+    "setup": "bash setup.sh"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "dependencies": {
+    "@fastify/helmet": "^13.0.2",
+    "ws": "^8.20.0"
+  }
+}

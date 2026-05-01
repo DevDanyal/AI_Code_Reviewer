@@ -1,0 +1,194 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum TeamRole {
+  ADMIN
+  REVIEWER
+  VIEWER
+}
+
+enum PRStatus {
+  OPEN
+  MERGED
+  CLOSED
+}
+
+enum ReviewStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum IssueType {
+  SECURITY
+  PERFORMANCE
+  QUALITY
+  STYLE
+}
+
+enum Severity {
+  CRITICAL
+  WARNING
+  INFO
+}
+
+enum SuggestionStatus {
+  PENDING
+  APPROVED
+  DISMISSED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  avatarUrl String?
+  githubId  String?  @unique
+  gitlabId  String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teamMembers TeamMember[]
+  ownedTeams  Team[]
+  auditLogs   AuditLog[]
+
+  @@index([email])
+  @@index([githubId])
+}
+
+model Team {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  plan      Plan     @default(FREE)
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members    TeamMember[]
+  repos      Repository[]
+  auditLogs  AuditLog[]
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      TeamRole @default(REVIEWER)
+  createdAt DateTime @default(now())
+
+  @@unique([teamId, userId])
+  @@index([teamId])
+  @@index([userId])
+}
+
+model Repository {
+  id        String   @id @default(cuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  githubId  Int?
+  gitlabId  Int?
+  name      String
+  url       String
+  language  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  prs PullRequest[]
+
+  @@unique([teamId, githubId])
+  @@unique([teamId, gitlabId])
+  @@index([teamId])
+}
+
+model PullRequest {
+  id          String   @id @default(cuid())
+  repoId      String
+  repo        Repository @relation(fields: [repoId], references: [id], onDelete: Cascade)
+  githubPrId  Int?
+  gitlabMrId  Int?
+  title       String
+  description String?
+  authorId    String?
+  status      PRStatus @default(OPEN)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reviews Review[]
+
+  @@unique([repoId, githubPrId])
+  @@unique([repoId, gitlabMrId])
+  @@index([repoId])
+}
+
+model Review {
+  id            String         @id @default(cuid())
+  prId          String
+  pr            PullRequest    @relation(fields: [prId], references: [id], onDelete: Cascade)
+  status        ReviewStatus   @default(PENDING)
+  analysisTime  Int?           // milliseconds
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  suggestions Suggestion[]
+
+  @@index([prId])
+}
+
+model Suggestion {
+  id            String             @id @default(cuid())
+  reviewId      String
+  review        Review             @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  filePath      String
+  lineNumber    Int
+  type          IssueType
+  severity      Severity
+  message       String
+  suggestedFix  String?
+  confidence    Float              @default(0.5)
+  status        SuggestionStatus   @default(PENDING)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([reviewId])
+  @@index([filePath])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  teamId       String
+  team         Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action       String
+  resourceType String
+  resourceId   String
+  changes      Json?
+  createdAt    DateTime @default(now())
+
+  @@index([teamId])
+  @@index([userId])
+  @@index([createdAt])
+}

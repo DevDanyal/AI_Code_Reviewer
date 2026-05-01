@@ -1,0 +1,114 @@
+# ⚡ QUICK REFERENCE CARD
+
+## 🚀 RUN IN ONE STEP
+
+```bash
+# macOS/Linux
+bash run.sh
+
+# Windows
+run.bat
+```
+
+**That's it!** Everything starts automatically.
+
+---
+
+## 📍 WHAT YOU'LL SEE
+
+```
+Backend:  http://localhost:3001
+Frontend: http://localhost:3000
+```
+
+Open http://localhost:3000 in your browser.
+
+---
+
+## 🔑 FIRST TIME ONLY
+
+Edit `.env.local` with:
+```
+GITHUB_CLIENT_ID=your_id
+GITHUB_CLIENT_SECRET=your_secret
+CLAUDE_API_KEY=your_key
+DATABASE_URL=postgresql://...
+REDIS_URL=redis://...
+```
+
+Then run the script again.
+
+---
+
+## 📚 DOCUMENTATION
+
+| Need | File |
+|------|------|
+| Quick start | ONE_STEP_RUN.md |
+| Setup help | GETTING_STARTED.md |
+| Deploy | DEPLOYMENT.md |
+| API docs | docs/api-endpoints.md |
+| Architecture | docs/architecture.md |
+| Security | docs/security.md |
+
+---
+
+## 🎯 COMMON TASKS
+
+```bash
+# Run everything
+bash run.sh
+
+# Run backend only
+npm run dev:backend
+
+# Run frontend only
+npm run dev:frontend
+
+# Run tests
+npm test
+
+# Deploy frontend
+vercel deploy --prod
+
+# Deploy backend
+railway deploy
+```
+
+---
+
+## ✅ CHECKLIST
+
+- [ ] Node.js 20+ installed
+- [ ] PostgreSQL running
+- [ ] Redis running
+- [ ] GitHub OAuth app created
+- [ ] Claude API key obtained
+- [ ] `.env.local` configured
+- [ ] Run `bash run.sh`
+- [ ] Open http://localhost:3000
+- [ ] Sign in with GitHub
+- [ ] Create team & add repo
+
+---
+
+## 🆘 HELP
+
+**Can't run?** → Read GETTING_STARTED.md
+**Port error?** → Kill process: `lsof -i :3000`
+**DB error?** → Check PostgreSQL running
+**Redis error?** → Check Redis running
+
+---
+
+## 🎉 YOU'RE READY!
+
+```bash
+bash run.sh
+```
+
+That's all you need to do!
+
+---
+
+**Built with ❤️ using Claude AI**
